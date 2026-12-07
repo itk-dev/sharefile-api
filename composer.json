@@ -24,7 +24,7 @@
     "homepage": "https://github.com/itk-dev/sharefile-api",
     "require": {
         "php": "^8.4",
-        "guzzlehttp/guzzle": "^6.2"
+        "guzzlehttp/guzzle": "^7"
     },
     "require-dev": {
         "ergebnis/composer-normalize": "^2.59",
