@@ -123,6 +123,20 @@ tasks:
       vars:
         TASK_ARGS: run --rm phpfpm vendor/bin/phpstan
 
+  test:
+    desc: Run all tests
+    cmd:
+      task: compose
+      vars:
+        TASK_ARGS: >-
+          run --rm phpfpm php
+          -d display_errors=On
+          -d display_startup_errors=On
+          -d error_reporting=-1
+          -d zend.assertions=1
+          -d memory_limit=-1
+          vendor/bin/phpunit
+
   docker:pull:
     desc: 'Pull all docker images'
     cmd:
