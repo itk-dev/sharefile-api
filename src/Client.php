@@ -2,12 +2,11 @@
 
 namespace Kapersoft\ShareFile;
 
-use Exception;
-use GuzzleHttp\Psr7;
-use GuzzleHttp\HandlerStack;
-use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7;
 use Kapersoft\ShareFile\Exceptions\BadRequest;
 
 /**
@@ -16,7 +15,7 @@ use Kapersoft\ShareFile\Exceptions\BadRequest;
  * @author   Jan Willem Kaper <kapersoft@gmail.com>
  * @license  MIT (see License.txt)
  *
- * @link     http://github.com/kapersoft/sharefile-api
+ * @see     http://github.com/kapersoft/sharefile-api
  */
 class Client
 {
@@ -30,28 +29,28 @@ class Client
     /**
      * Guzzle Client.
      *
-     * @var \GuzzleHttp\Client
+     * @var GuzzleClient
      */
     public $client;
 
     /**
      * Thumbnail size.
      */
-    const THUMBNAIL_SIZE_M = 75;
-    const THUMBNAIL_SIZE_L = 600;
+    public const THUMBNAIL_SIZE_M = 75;
+    public const THUMBNAIL_SIZE_L = 600;
 
     /*
      * ShareFile Folder
      */
-    const FOLDER_TOP = 'top';
-    const FOLDER_HOME = 'home';
-    const FOLDER_FAVORITES = 'favorites';
-    const FOLDER_ALLSHARED = 'allshared';
+    public const FOLDER_TOP = 'top';
+    public const FOLDER_HOME = 'home';
+    public const FOLDER_FAVORITES = 'favorites';
+    public const FOLDER_ALLSHARED = 'allshared';
 
     /*
     * Default Chunk Size for uploading files
     */
-    const DEFAULT_CHUNK_SIZE = 8 * 1024 * 1024; // 8 megabytes
+    public const DEFAULT_CHUNK_SIZE = 8 * 1024 * 1024; // 8 megabytes
 
     /**
      * Client constructor.
@@ -63,14 +62,14 @@ class Client
      * @param string                   $password      ShareFile password
      * @param MockHandler|HandlerStack $handler       Guzzle Handler
      *
-     * @throws Exception
+     * @throws \Exception
      */
     public function __construct(string $hostname, string $client_id, string $client_secret, string $username, string $password, $handler = null)
     {
         $response = $this->authenticate($hostname, $client_id, $client_secret, $username, $password, $handler);
 
-        if (! isset($response['access_token']) || ! isset($response['subdomain'])) {
-            throw new Exception("Incorrect response from Authentication: 'access_token' or 'subdomain' is missing.");
+        if (!isset($response['access_token']) || !isset($response['subdomain'])) {
+            throw new \Exception("Incorrect response from Authentication: 'access_token' or 'subdomain' is missing.");
         }
 
         $this->token = $response;
@@ -94,20 +93,18 @@ class Client
      * @param string                   $password      ShareFile password
      * @param MockHandler|HandlerStack $handler       Guzzle Handler
      *
-     * @throws Exception
-     *
-     * @return array
+     * @throws \Exception
      */
-    protected function authenticate(string $hostname, string $client_id, string $client_secret, string $username, string $password, $handler = null):array
+    protected function authenticate(string $hostname, string $client_id, string $client_secret, string $username, string $password, $handler = null): array
     {
         $uri = "https://{$hostname}/oauth/token";
 
         $parameters = [
-            'grant_type'    => 'password',
-            'client_id'     => $client_id,
+            'grant_type' => 'password',
+            'client_id' => $client_id,
             'client_secret' => $client_secret,
-            'username'      => $username,
-            'password'      => $password,
+            'username' => $username,
+            'password' => $password,
         ];
 
         try {
@@ -120,21 +117,18 @@ class Client
             throw $exception;
         }
 
-        if ($response->getStatusCode() == '200') {
+        if ('200' == $response->getStatusCode()) {
             return json_decode($response->getBody(), true);
-        } else {
-            throw new Exception('Authentication error', $response->getStatusCode());
         }
+        throw new \Exception('Authentication error', $response->getStatusCode());
     }
 
     /**
      * Get user details.
      *
      * @param string $userId ShareFile user id (optional)
-     *
-     * @return array
      */
-    public function getUser(string $userId = ''):array
+    public function getUser(string $userId = ''): array
     {
         return $this->get("Users({$userId})");
     }
@@ -146,20 +140,18 @@ class Client
      * @param string $name        Name
      * @param string $description Description
      * @param bool   $overwrite   Overwrite folder
-     *
-     * @return array
      */
-    public function createFolder(string $parentId, string $name, string $description = '', bool $overwrite = false):array
+    public function createFolder(string $parentId, string $name, string $description = '', bool $overwrite = false): array
     {
         $parameters = $this->buildHttpQuery(
             [
-                'overwrite'   => $overwrite,
+                'overwrite' => $overwrite,
                 'passthrough' => false,
             ]
         );
 
         $data = [
-            'name'        => $name,
+            'name' => $name,
             'description' => $description,
         ];
 
@@ -171,12 +163,10 @@ class Client
      *
      * @param string $itemId      Item id
      * @param bool   $getChildren Include children
-     *
-     * @return array
      */
-    public function getItemById(string $itemId, bool $getChildren = false):array
+    public function getItemById(string $itemId, bool $getChildren = false): array
     {
-        $parameters = $getChildren === true ? '$expand=Children' : '';
+        $parameters = true === $getChildren ? '$expand=Children' : '';
 
         return $this->get("Items({$itemId})?{$parameters}");
     }
@@ -186,10 +176,8 @@ class Client
      *
      * @param string $itemId Item id
      * @param array  $query  OData query (cf. https://api.sharefile.com/rest/index/odata.aspx)
-     *
-     * @return array
      */
-    public function getChildren(string $itemId, array $query = []):array
+    public function getChildren(string $itemId, array $query = []): array
     {
         $parameters = http_build_query($query);
 
@@ -198,11 +186,9 @@ class Client
 
     /**
      * Get metadata for an item.
-     *
-     * @param string $itemId
-     * @return mixed
      */
-    public function getItemMetadataList(string $itemId) {
+    public function getItemMetadataList(string $itemId)
+    {
         return $this->get("Items({$itemId})/Metadata");
     }
 
@@ -211,26 +197,22 @@ class Client
      *
      * @param string $path   Path
      * @param string $itemId Id of the root folder (optional)
-     *
-     * @return array
      */
-    public function getItemByPath(string $path, string $itemId = ''):array
+    public function getItemByPath(string $path, string $itemId = ''): array
     {
         if (empty($itemId)) {
             return $this->get("Items/ByPath?Path={$path}");
-        } else {
-            return $this->get("Items({$itemId})/ByPath?Path={$path}");
         }
+
+        return $this->get("Items({$itemId})/ByPath?Path={$path}");
     }
 
     /**
      * Get breadcrumbs of an item.
      *
      * @param string $itemId Item Id
-     *
-     * @return array
      */
-    public function getItemBreadcrumbs(string $itemId):array
+    public function getItemBreadcrumbs(string $itemId): array
     {
         return $this->get("Items({$itemId})/Breadcrumbs");
     }
@@ -238,27 +220,25 @@ class Client
     /**
      * For backwards compatibility (typo in "breadcrumbs").
      *
-     * @deprecated deprecated due to typo in name, use {@see getItemBreadcrumbs()} instead.
-     * @return array
+     * @deprecated deprecated due to typo in name, use {@see getItemBreadcrumbs()} instead
      */
-    public function getItemBreadcrumps(string $itemId):array
+    public function getItemBreadcrumps(string $itemId): array
     {
         return $this->getItemBreadcrumbs($itemId);
     }
+
     /**
      * Copy an item.
      *
      * @param string $targetId  Id of the target folder
      * @param string $itemId    Id of the copied item
      * @param bool   $overwrite Indicates whether items with the same name will be overwritten or not (optional)
-     *
-     * @return array
      */
-    public function copyItem(string $targetId, string $itemId, bool $overwrite = false):array
+    public function copyItem(string $targetId, string $itemId, bool $overwrite = false): array
     {
         $parameters = $this->buildHttpQuery(
             [
-                'targetid'  => $targetId,
+                'targetid' => $targetId,
                 'overwrite' => $overwrite,
             ]
         );
@@ -273,15 +253,13 @@ class Client
      * @param array  $data      New data
      * @param bool   $forceSync Indicates whether operation is to be executed synchronously (optional)
      * @param bool   $notify    Indicates whether an email should be sent to users subscribed to Upload Notifications (optional)
-     *
-     * @return array
      */
-    public function updateItem(string $itemId, array $data, bool $forceSync = true, bool $notify = true):array
+    public function updateItem(string $itemId, array $data, bool $forceSync = true, bool $notify = true): array
     {
         $parameters = $this->buildHttpQuery(
             [
                 'forceSync' => $forceSync,
-                'notify'    => $notify,
+                'notify' => $notify,
             ]
         );
 
@@ -294,15 +272,13 @@ class Client
      * @param string $itemId        Item id
      * @param bool   $singleversion True it will delete only the specified version rather than all sibling files with the same filename (optional)
      * @param bool   $forceSync     True will block the operation from taking place asynchronously (optional)
-     *
-     * @return string
      */
-    public function deleteItem(string $itemId, bool $singleversion = false, bool $forceSync = false):string
+    public function deleteItem(string $itemId, bool $singleversion = false, bool $forceSync = false): string
     {
         $parameters = $this->buildHttpQuery(
             [
                 'singleversion' => $singleversion,
-                'forceSync'     => $forceSync,
+                'forceSync' => $forceSync,
             ]
         );
 
@@ -314,15 +290,13 @@ class Client
      *
      * @param string $itemId             Item id
      * @param bool   $includeallversions For folder downloads only, includes old versions of files in the folder in the zip when true, current versions only when false (default)
-     *
-     * @return array
      */
-    public function getItemDownloadUrl(string $itemId, bool $includeallversions = false):array
+    public function getItemDownloadUrl(string $itemId, bool $includeallversions = false): array
     {
         $parameters = $this->buildHttpQuery(
             [
                 'includeallversions' => $includeallversions,
-                'redirect'           => false,
+                'redirect' => false,
             ]
         );
 
@@ -334,15 +308,13 @@ class Client
      *
      * @param string $itemId             Item id
      * @param bool   $includeallversions $includeallversions For folder downloads only, includes old versions of files in the folder in the zip when true, current versions only when false (default)
-     *
-     * @return mixed
      */
     public function getItemContents(string $itemId, bool $includeallversions = false)
     {
         $parameters = $this->buildHttpQuery(
             [
                 'includeallversions' => $includeallversions,
-                'redirect'           => true,
+                'redirect' => true,
             ]
         );
 
@@ -360,28 +332,26 @@ class Client
      * @param bool     $notify    Indicates whether users will be notified of this upload - based on folder preferences (optional)
      * @param bool     $raw       Send contents contents directly in the POST body (=true) or send contents in MIME format (=false) (optional)
      * @param resource $stream    Resource stream of the contents (optional)
-     *
-     * @return array
      */
-    public function getChunkUri(string $method, string $filename, string $folderId, bool $unzip = false, $overwrite = true, bool $notify = true, bool $raw = false, $stream = null):array
+    public function getChunkUri(string $method, string $filename, string $folderId, bool $unzip = false, $overwrite = true, bool $notify = true, bool $raw = false, $stream = null): array
     {
         $parameters = $this->buildHttpQuery(
             [
-                'method'                => $method,
-                'raw'                   => $raw,
-                'fileName'              => basename($filename),
-                'fileSize'              => $stream == null ? filesize($filename) : fstat($stream)['size'],
-                'canResume'             => false,
-                'startOver'             => false,
-                'unzip'                 => $unzip,
-                'tool'                  => 'apiv3',
-                'overwrite'             => $overwrite,
-                'title'                 => basename($filename),
-                'isSend'                => false,
-                'responseFormat'        => 'json',
-                'notify'                => $notify,
-                'clientCreatedDateUTC'  => $stream == null ? filectime($filename) : fstat($stream)['ctime'],
-                'clientModifiedDateUTC' => $stream == null ? filemtime($filename) : fstat($stream)['mtime'],
+                'method' => $method,
+                'raw' => $raw,
+                'fileName' => basename($filename),
+                'fileSize' => null == $stream ? filesize($filename) : fstat($stream)['size'],
+                'canResume' => false,
+                'startOver' => false,
+                'unzip' => $unzip,
+                'tool' => 'apiv3',
+                'overwrite' => $overwrite,
+                'title' => basename($filename),
+                'isSend' => false,
+                'responseFormat' => 'json',
+                'notify' => $notify,
+                'clientCreatedDateUTC' => null == $stream ? filectime($filename) : fstat($stream)['ctime'],
+                'clientModifiedDateUTC' => null == $stream ? filemtime($filename) : fstat($stream)['mtime'],
             ]
         );
 
@@ -396,10 +366,8 @@ class Client
      * @param bool   $unzip     Indicates that the upload is a Zip file, and contents must be extracted at the end of upload. The resulting files and directories will be placed in the target folder. If set to false, the ZIP file is uploaded as a single file. Default is false (optional)
      * @param bool   $overwrite Indicates whether items with the same name will be overwritten or not (optional)
      * @param bool   $notify    Indicates whether users will be notified of this upload - based on folder preferences (optional)
-     *
-     * @return string
      */
-    public function uploadFileStandard(string $filename, string $folderId, bool $unzip = false, bool $overwrite = true, bool $notify = true):string
+    public function uploadFileStandard(string $filename, string $folderId, bool $unzip = false, bool $overwrite = true, bool $notify = true): string
     {
         $chunkUri = $this->getChunkUri('standard', $filename, $folderId, $unzip, $overwrite, $notify);
 
@@ -409,7 +377,7 @@ class Client
             [
                 'multipart' => [
                     [
-                        'name'     => 'File1',
+                        'name' => 'File1',
                         'contents' => fopen($filename, 'r'),
                     ],
                 ],
@@ -422,57 +390,55 @@ class Client
     /**
      * Upload a file using multiple HTTP POSTs.
      *
-     * @param mixed    $stream    Stream resource
-     * @param string   $folderId  Id of the parent folder
-     * @param string   $filename  Filename (optional)
-     * @param bool     $unzip     Indicates that the upload is a Zip file, and contents must be extracted at the end of upload. The resulting files and directories will be placed in the target folder. If set to false, the ZIP file is uploaded as a single file. Default is false (optional)
-     * @param bool     $overwrite Indicates whether items with the same name will be overwritten or not (optional)
-     * @param bool     $notify    Indicates whether users will be notified of this upload - based on folder preferences (optional)
-     * @param int      $chunkSize Maximum size of the individual HTTP posts in bytes
-     *
-     * @return string
+     * @param mixed  $stream    Stream resource
+     * @param string $folderId  Id of the parent folder
+     * @param string $filename  Filename (optional)
+     * @param bool   $unzip     Indicates that the upload is a Zip file, and contents must be extracted at the end of upload. The resulting files and directories will be placed in the target folder. If set to false, the ZIP file is uploaded as a single file. Default is false (optional)
+     * @param bool   $overwrite Indicates whether items with the same name will be overwritten or not (optional)
+     * @param bool   $notify    Indicates whether users will be notified of this upload - based on folder preferences (optional)
+     * @param int    $chunkSize Maximum size of the individual HTTP posts in bytes
      */
-    public function uploadFileStreamed($stream, string $folderId, string $filename = null, bool $unzip = false, bool $overwrite = true, bool $notify = true, int $chunkSize = null):string
+    public function uploadFileStreamed($stream, string $folderId, ?string $filename = null, bool $unzip = false, bool $overwrite = true, bool $notify = true, ?int $chunkSize = null): string
     {
-        $filename = $filename ?? stream_get_meta_data($stream)['uri'];
+        $filename ??= stream_get_meta_data($stream)['uri'];
         if (empty($filename)) {
             return 'Error: no filename';
         }
 
         $chunkUri = $this->getChunkUri('streamed', $filename, $folderId, $unzip, $overwrite, $notify, true, $stream);
-        $chunkSize = $chunkSize ?? SELF::DEFAULT_CHUNK_SIZE;
+        $chunkSize ??= self::DEFAULT_CHUNK_SIZE;
         $index = 0;
 
         // First Chunk
         $data = $this->readChunk($stream, $chunkSize);
-        while (! ((strlen($data) < $chunkSize) || feof($stream))) {
+        while (!((strlen($data) < $chunkSize) || feof($stream))) {
             $parameters = $this->buildHttpQuery(
                 [
-                    'index'      => $index,
+                    'index' => $index,
                     'byteOffset' => $index * $chunkSize,
-                    'hash'       => md5($data),
+                    'hash' => md5($data),
                 ]
             );
 
             $response = $this->uploadChunk("{$chunkUri['ChunkUri']}&{$parameters}", $data);
 
-            if ($response != 'true') {
+            if ('true' != $response) {
                 return $response;
             }
 
             // Next chunk
-            $index++;
+            ++$index;
             $data = $this->readChunk($stream, $chunkSize);
         }
 
         // Final chunk
         $parameters = $this->buildHttpQuery(
             [
-                'index'      => $index,
+                'index' => $index,
                 'byteOffset' => $index * $chunkSize,
-                'hash'       => md5($data),
-                'filehash'   => Psr7\hash(Psr7\stream_for($stream), 'md5'),
-                'finish'    => true,
+                'hash' => md5($data),
+                'filehash' => Psr7\hash(Psr7\stream_for($stream), 'md5'),
+                'finish' => true,
             ]
         );
 
@@ -484,14 +450,12 @@ class Client
      *
      * @param string $itemId Item id
      * @param int    $size   Thumbnail size: THUMBNAIL_SIZE_M or THUMBNAIL_SIZE_L (optional)
-     *
-     * @return array
      */
-    public function getThumbnailUrl(string $itemId, int $size = 75):array
+    public function getThumbnailUrl(string $itemId, int $size = 75): array
     {
         $parameters = $this->buildHttpQuery(
             [
-                'size'     => $size,
+                'size' => $size,
                 'redirect' => false,
             ]
         );
@@ -503,10 +467,8 @@ class Client
      * Get browser link for an item.
      *
      * @param string $itemId Item id
-     *
-     * @return array
      */
-    public function getWebAppLink(string $itemId):array
+    public function getWebAppLink(string $itemId): array
     {
         return $this->post("Items({$itemId})/WebAppLink");
     }
@@ -516,10 +478,8 @@ class Client
      *
      * @param array $options Share options
      * @param bool  $notify  Indicates whether user will be notified if item is downloaded (optional)
-     *
-     * @return array
      */
-    public function createShare(array $options, $notify = false):array
+    public function createShare(array $options, $notify = false): array
     {
         $parameters = $this->buildHttpQuery(
             [
@@ -536,25 +496,23 @@ class Client
      *
      * @param string $itemId Id of an item
      * @param string $userId Id of an user
-     *
-     * @return array
      */
-    public function getItemAccessControls(string $itemId, string $userId = ''):array
+    public function getItemAccessControls(string $itemId, string $userId = ''): array
     {
-        if (! empty($userId)) {
+        if (!empty($userId)) {
             return $this->get("AccessControls(principalid={$userId},itemid={$itemId})");
-        } else {
-            return $this->get("Items({$itemId})/AccessControls");
         }
+
+        return $this->get("Items({$itemId})/AccessControls");
     }
 
-    public function search(array $query, string $itemId = null): array
+    public function search(array $query, ?string $itemId = null): array
     {
         $query += [
         ];
 
         $url = 'Items'.(null === $itemId ? '' : '('.$itemId.')').'/Search'
-            .'?'.http_build_query(array_map('http_build_query', $query));
+            .'?'.http_build_query(array_map(http_build_query(...), $query));
 
         return $this->get($url);
     }
@@ -568,12 +526,10 @@ class Client
      * Build API uri.
      *
      * @param string $endpoint API endpoint
-     *
-     * @return string
      */
     protected function buildUri(string $endpoint): string
     {
-        return  "https://{$this->token['subdomain']}.sf-api.com/sf/v3/{$endpoint}";
+        return "https://{$this->token['subdomain']}.sf-api.com/sf/v3/{$endpoint}";
     }
 
     /**
@@ -583,14 +539,12 @@ class Client
      * @param string             $endpoint API endpoint
      * @param mixed|string|array $json     POST body (optional)
      *
-     * @throws Exception
-     *
-     * @return mixed
+     * @throws \Exception
      */
     protected function request(string $method, string $endpoint, $json = null)
     {
         $uri = $this->buildUri($endpoint);
-        $options = $json != null ? ['json' => $json] : [];
+        $options = null != $json ? ['json' => $json] : [];
 
         try {
             $response = $this->client->request($method, $uri, $options);
@@ -607,8 +561,6 @@ class Client
      * Shorthand for GET-request.
      *
      * @param string $endpoint API endpoint
-     *
-     * @return mixed
      */
     protected function get(string $endpoint)
     {
@@ -620,8 +572,6 @@ class Client
      *
      * @param string             $endpoint API endpoint
      * @param mixed|string|array $json     POST body (optional)
-     *
-     * @return mixed
      */
     protected function post(string $endpoint, $json = null)
     {
@@ -633,8 +583,6 @@ class Client
      *
      * @param string             $endpoint API endpoint
      * @param mixed|string|array $json     POST body (optional)
-     *
-     * @return mixed
      */
     protected function patch(string $endpoint, $json = null)
     {
@@ -669,7 +617,7 @@ class Client
             [
                 'headers' => [
                     'Content-Length' => strlen($data),
-                    'Content-Type'   => 'application/octet-stream',
+                    'Content-Type' => 'application/octet-stream',
                 ],
                 'body' => $data,
             ]
@@ -684,18 +632,18 @@ class Client
      * bytes have been read or we've reached EOF.
      *
      * @param resource $stream
-     * @param int      $chunkSize
      *
-     * @throws Exception
      * @return string
+     *
+     * @throws \Exception
      */
     protected function readChunk($stream, int $chunkSize)
     {
         $chunk = '';
-        while (! feof($stream) && $chunkSize > 0) {
+        while (!feof($stream) && $chunkSize > 0) {
             $part = fread($stream, $chunkSize);
-            if ($part === false) {
-                throw new Exception('Error reading from $stream.');
+            if (false === $part) {
+                throw new \Exception('Error reading from $stream.');
             }
             $chunk .= $part;
             $chunkSize -= strlen($part);
@@ -708,10 +656,8 @@ class Client
      * Handle ClientException.
      *
      * @param ClientException $exception ClientException
-     *
-     * @return Exception
      */
-    protected function determineException(ClientException $exception): Exception
+    protected function determineException(ClientException $exception): \Exception
     {
         if (in_array($exception->getResponse()->getStatusCode(), [400, 403, 404, 409])) {
             return new BadRequest($exception->getResponse());
@@ -724,15 +670,13 @@ class Client
      * Build HTTP query.
      *
      * @param array $parameters Query parameters
-     *
-     * @return string
      */
-    protected function buildHttpQuery(array $parameters):string
+    protected function buildHttpQuery(array $parameters): string
     {
         return http_build_query(
             array_map(
                 function ($parameter) {
-                    if (! is_bool($parameter)) {
+                    if (!is_bool($parameter)) {
                         return $parameter;
                     }
 
@@ -747,15 +691,13 @@ class Client
      * Validate JSON.
      *
      * @param mixed $data JSON variable
-     *
-     * @return bool
      */
-    protected function jsonValidator($data = null):bool
+    protected function jsonValidator($data = null): bool
     {
-        if (! empty($data)) {
+        if (!empty($data)) {
             @json_decode($data);
 
-            return json_last_error() === JSON_ERROR_NONE;
+            return JSON_ERROR_NONE === json_last_error();
         }
 
         return false;
