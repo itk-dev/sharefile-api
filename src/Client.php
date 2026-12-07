@@ -616,7 +616,7 @@ class Client
             $uri,
             [
                 'headers' => [
-                    'Content-Length' => strlen($data),
+                    'Content-Length' => (string) strlen($data),
                     'Content-Type' => 'application/octet-stream',
                 ],
                 'body' => $data,
