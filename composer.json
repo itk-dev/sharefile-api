@@ -28,9 +28,11 @@
     },
     "require-dev": {
         "ergebnis/composer-normalize": "^2.59",
+        "friendsofphp/php-cs-fixer": "^3.95",
         "larapack/dd": "^1.1",
         "mikey179/vfsstream": "^1.6",
-        "phpunit/phpunit": "^13.4"
+        "phpunit/phpunit": "^13.4",
+        "rector/rector": "^2.9"
     },
     "autoload": {
         "psr-4": {

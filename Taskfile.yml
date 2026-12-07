@@ -1,19 +1,19 @@
+# https://taskfile.dev
+
 version: '3'
 
 tasks:
   default:
-    cmds:
-      - task --list-all --sort=none
+    cmd: task --list-all --sort=none
     silent: true
 
-  compose:
+  install:
+    desc: Install stuff
     cmds:
-      - 'docker compose {{.CLI_ARGS}}'
-
-  composer:
-    cmds:
-      - task compose -- run --rm phpfpm composer {{.CLI_ARGS}}
-    silent: true
+      - task: docker:pull
+      - task: composer
+        vars:
+          TASK_ARGS: install
 
   coding-standards:apply:
     desc: 'Apply coding standards'
@@ -21,67 +21,122 @@ tasks:
       - task: coding-standards:composer:apply
       - task: coding-standards:markdown:apply
       - task: coding-standards:php:apply
-      - task: coding-standards:twig:apply
+      - task: coding-standards:yaml:apply
 
   coding-standards:check:
-    desc: 'Apply coding standards'
+    desc: 'Check coding standards'
     cmds:
       - task: coding-standards:composer:check
       - task: coding-standards:markdown:check
       - task: coding-standards:php:check
-      - task: coding-standards:twig:check
+      - task: coding-standards:yaml:check
 
   coding-standards:composer:apply:
-    desc: 'Apply coding standards for Composer'
-    cmds:
-      - task composer -- normalize
+    desc: 'Apply coding standards for composer'
+    cmd:
+      task: composer
+      vars:
+        TASK_ARGS: normalize
 
   coding-standards:composer:check:
-    desc: 'Apply and check coding standards for Composer'
+    desc: 'Apply and check coding standards for composer'
     cmds:
       - task: coding-standards:composer:apply
-      - task composer -- normalize --dry-run
+      - task: composer
+        vars:
+          TASK_ARGS: normalize --dry-run
+      - task: composer
+        vars:
+          TASK_ARGS: validate
+
+  coding-standards:javascript:apply:
+    desc: 'Apply coding standards for JavaScript'
+    cmds:
+      # Cf. .github/workflows/javascript.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm prettier 'tests/**/*.{js,ts}' --write
+
+  coding-standards:javascript:check:
+    desc: 'Apply coding standards for JavaScript'
+    cmds:
+      - task: coding-standards:javascript:apply
+      # Cf. .github/workflows/javascript.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm prettier 'tests/**/*.{js,ts}' --check
 
   coding-standards:markdown:apply:
     desc: 'Apply coding standards for Markdown'
     cmds:
-      - docker run --rm --volume "$PWD:/md" itkdev/markdownlint '**.md' --fix
+      # Cf. .github/workflows/markdown.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm markdownlint markdownlint '**/*.md' --fix
 
   coding-standards:markdown:check:
     desc: 'Apply and check coding standards for Markdown'
     cmds:
       - task: coding-standards:markdown:apply
-      - docker run --rm --volume "$PWD:/md" itkdev/markdownlint '**.md'
+      # Cf. .github/workflows/markdown.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm markdownlint markdownlint '**/*.md'
 
   coding-standards:php:apply:
     desc: 'Apply coding standards for PHP'
     cmds:
-      - task composer -- coding-standards-apply/php
+      # Cf. .github/workflows/php.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm phpfpm vendor/bin/php-cs-fixer fix
 
   coding-standards:php:check:
     desc: 'Apply and check coding standards for PHP'
     cmds:
       - task: coding-standards:php:apply
-      - task composer -- coding-standards-check/php
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm phpfpm vendor/bin/php-cs-fixer fix --dry-run --diff
 
-  coding-standards:twig:apply:
-    desc: 'Apply coding standards for Twig'
+  coding-standards:yaml:apply:
+    desc: 'Apply coding standards for YAML'
     cmds:
-      - task composer -- coding-standards-apply/twig
+      # Cf. .github/workflows/yaml.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm prettier --no-editorconfig '**/*.{yml,yaml}' --write
 
-  coding-standards:twig:check:
-    desc: 'Apply and check coding standards for Twig'
+  coding-standards:yaml:check:
+    desc: 'Apply and check coding standards for YAML'
     cmds:
-      - task: coding-standards:twig:apply
-      - task composer -- coding-standards-check/twig
+      - task: coding-standards:yaml:apply
+      # Cf. .github/workflows/yaml.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm prettier --no-editorconfig '**/*.{yml,yaml}' --check
 
   code-analysis:
-    cmds:
-      - task composer -- code-analysis {{.CLI_ARGS}}
+    desc: Run code analysis
+    cmd:
+      task: compose
+      vars:
+        TASK_ARGS: run --rm phpfpm vendor/bin/phpstan
 
-  docker-pull:
-    desc: 'Pull all development docker images'
-    cmds:
-      - docker pull jauderho/prettier
-      - docker pull itkdev/markdownlint
-      - task compose -- pull
+  docker:pull:
+    desc: 'Pull all docker images'
+    cmd:
+      task: compose
+      vars:
+        TASK_ARGS: --profile '*' pull
+
+  compose:
+    desc: Run `docker compose` command
+    cmd: 'docker compose {{.TASK_ARGS}} {{.CLI_ARGS}}'
+
+  composer:
+    desc: Run `composer` command
+    cmd:
+      task: compose
+      vars:
+        TASK_ARGS: run --rm phpfpm composer {{.TASK_ARGS}}
