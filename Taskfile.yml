@@ -1,0 +1,87 @@
+version: '3'
+
+tasks:
+  default:
+    cmds:
+      - task --list-all --sort=none
+    silent: true
+
+  compose:
+    cmds:
+      - 'docker compose {{.CLI_ARGS}}'
+
+  composer:
+    cmds:
+      - task compose -- run --rm phpfpm composer {{.CLI_ARGS}}
+    silent: true
+
+  coding-standards:apply:
+    desc: 'Apply coding standards'
+    cmds:
+      - task: coding-standards:composer:apply
+      - task: coding-standards:markdown:apply
+      - task: coding-standards:php:apply
+      - task: coding-standards:twig:apply
+
+  coding-standards:check:
+    desc: 'Apply coding standards'
+    cmds:
+      - task: coding-standards:composer:check
+      - task: coding-standards:markdown:check
+      - task: coding-standards:php:check
+      - task: coding-standards:twig:check
+
+  coding-standards:composer:apply:
+    desc: 'Apply coding standards for Composer'
+    cmds:
+      - task composer -- normalize
+
+  coding-standards:composer:check:
+    desc: 'Apply and check coding standards for Composer'
+    cmds:
+      - task: coding-standards:composer:apply
+      - task composer -- normalize --dry-run
+
+  coding-standards:markdown:apply:
+    desc: 'Apply coding standards for Markdown'
+    cmds:
+      - docker run --rm --volume "$PWD:/md" itkdev/markdownlint '**.md' --fix
+
+  coding-standards:markdown:check:
+    desc: 'Apply and check coding standards for Markdown'
+    cmds:
+      - task: coding-standards:markdown:apply
+      - docker run --rm --volume "$PWD:/md" itkdev/markdownlint '**.md'
+
+  coding-standards:php:apply:
+    desc: 'Apply coding standards for PHP'
+    cmds:
+      - task composer -- coding-standards-apply/php
+
+  coding-standards:php:check:
+    desc: 'Apply and check coding standards for PHP'
+    cmds:
+      - task: coding-standards:php:apply
+      - task composer -- coding-standards-check/php
+
+  coding-standards:twig:apply:
+    desc: 'Apply coding standards for Twig'
+    cmds:
+      - task composer -- coding-standards-apply/twig
+
+  coding-standards:twig:check:
+    desc: 'Apply and check coding standards for Twig'
+    cmds:
+      - task: coding-standards:twig:apply
+      - task composer -- coding-standards-check/twig
+
+  code-analysis:
+    cmds:
+      - task composer -- code-analysis {{.CLI_ARGS}}
+
+  docker-pull:
+    desc: 'Pull all development docker images'
+    cmds:
+      - docker pull jauderho/prettier
+      - docker pull itkdev/markdownlint
+      - task compose -- pull
