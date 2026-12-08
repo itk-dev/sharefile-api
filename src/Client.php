@@ -508,9 +508,6 @@ class Client
 
     public function search(array $query, ?string $itemId = null): array
     {
-        $query += [
-        ];
-
         $url = 'Items'.(null === $itemId ? '' : '('.$itemId.')').'/Search'
             .'?'.http_build_query(array_map(http_build_query(...), $query));
 
