@@ -1,3 +1,4 @@
+<!-- markdownlint-disable MD013 -->
 # Contributing
 
 Contributions are **welcome** and will be fully **credited**.

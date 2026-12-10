@@ -1,0 +1,156 @@
+# https://taskfile.dev
+
+version: '3'
+
+tasks:
+  default:
+    cmd: task --list-all --sort=none
+    silent: true
+
+  install:
+    desc: Install stuff
+    cmds:
+      - task: docker:pull
+      - task: composer
+        vars:
+          TASK_ARGS: install
+
+  coding-standards:apply:
+    desc: 'Apply coding standards'
+    cmds:
+      - task: coding-standards:composer:apply
+      - task: coding-standards:markdown:apply
+      - task: coding-standards:php:apply
+      - task: coding-standards:yaml:apply
+
+  coding-standards:check:
+    desc: 'Check coding standards'
+    cmds:
+      - task: coding-standards:composer:check
+      - task: coding-standards:markdown:check
+      - task: coding-standards:php:check
+      - task: coding-standards:yaml:check
+
+  coding-standards:composer:apply:
+    desc: 'Apply coding standards for composer'
+    cmd:
+      task: composer
+      vars:
+        TASK_ARGS: normalize
+
+  coding-standards:composer:check:
+    desc: 'Apply and check coding standards for composer'
+    cmds:
+      - task: coding-standards:composer:apply
+      - task: composer
+        vars:
+          TASK_ARGS: normalize --dry-run
+      - task: composer
+        vars:
+          TASK_ARGS: validate
+
+  coding-standards:javascript:apply:
+    desc: 'Apply coding standards for JavaScript'
+    cmds:
+      # Cf. .github/workflows/javascript.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm prettier 'tests/**/*.{js,ts}' --write
+
+  coding-standards:javascript:check:
+    desc: 'Apply coding standards for JavaScript'
+    cmds:
+      - task: coding-standards:javascript:apply
+      # Cf. .github/workflows/javascript.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm prettier 'tests/**/*.{js,ts}' --check
+
+  coding-standards:markdown:apply:
+    desc: 'Apply coding standards for Markdown'
+    cmds:
+      # Cf. .github/workflows/markdown.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm markdownlint markdownlint '**/*.md' --fix
+
+  coding-standards:markdown:check:
+    desc: 'Apply and check coding standards for Markdown'
+    cmds:
+      - task: coding-standards:markdown:apply
+      # Cf. .github/workflows/markdown.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm markdownlint markdownlint '**/*.md'
+
+  coding-standards:php:apply:
+    desc: 'Apply coding standards for PHP'
+    cmds:
+      # Cf. .github/workflows/php.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm phpfpm vendor/bin/php-cs-fixer fix
+
+  coding-standards:php:check:
+    desc: 'Apply and check coding standards for PHP'
+    cmds:
+      - task: coding-standards:php:apply
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm phpfpm vendor/bin/php-cs-fixer fix --dry-run --diff
+
+  coding-standards:yaml:apply:
+    desc: 'Apply coding standards for YAML'
+    cmds:
+      # Cf. .github/workflows/yaml.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm prettier --no-editorconfig '**/*.{yml,yaml}' --write
+
+  coding-standards:yaml:check:
+    desc: 'Apply and check coding standards for YAML'
+    cmds:
+      - task: coding-standards:yaml:apply
+      # Cf. .github/workflows/yaml.yaml
+      - task: compose
+        vars:
+          TASK_ARGS: run --rm prettier --no-editorconfig '**/*.{yml,yaml}' --check
+
+  code-analysis:
+    desc: Run code analysis
+    cmd:
+      task: compose
+      vars:
+        TASK_ARGS: run --rm phpfpm vendor/bin/phpstan
+
+  test:
+    desc: Run all tests
+    cmd:
+      task: compose
+      vars:
+        TASK_ARGS: >-
+          run --rm phpfpm php
+          -d display_errors=On
+          -d display_startup_errors=On
+          -d error_reporting=-1
+          -d zend.assertions=1
+          -d memory_limit=-1
+          vendor/bin/phpunit
+
+  docker:pull:
+    desc: 'Pull all docker images'
+    cmd:
+      task: compose
+      vars:
+        TASK_ARGS: --profile '*' pull
+
+  compose:
+    desc: Run `docker compose` command
+    cmd: 'docker compose {{.TASK_ARGS}} {{.CLI_ARGS}}'
+
+  composer:
+    desc: Run `composer` command
+    cmd:
+      task: compose
+      vars:
+        TASK_ARGS: run --rm phpfpm composer {{.TASK_ARGS}}

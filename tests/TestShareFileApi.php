@@ -1,14 +1,15 @@
 <?php
 
-namespace Kapersoft\Sharefile\Test;
+namespace Kapersoft\ShareFile\Test;
 
-use org\bovigo\vfs\vfsStream;
-use Kapersoft\Sharefile\Client;
-use PHPUnit\Framework\TestCase;
-use org\bovigo\vfs\vfsStreamFile;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
+use Kapersoft\ShareFile\Client;
 use Kapersoft\Sharefile\Exceptions\BadRequest;
+use org\bovigo\vfs\vfsStream;
+use org\bovigo\vfs\vfsStreamFile;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Class TestClient.
@@ -16,30 +17,28 @@ use Kapersoft\Sharefile\Exceptions\BadRequest;
  * @author   Jan Willem Kaper <kapersoft@gmail.com>
  * @license  MIT (see License.txt)
  *
- * @link     http://github.com/kapersoft/sharefile-api
+ * @see     http://github.com/kapersoft/sharefile-api
  */
 class TestShareFileApi extends TestCase
 {
     /**
      * Mock Guzzle client.
      *
-     * @var \Kapersoft\ShareFile\Client
+     * @var Client
      */
     protected $client;
 
     /**
      * Virtual FS root.
      *
-     * @var \org\bovigo\vfs\vfsStream
+     * @var vfsStream
      * */
     private $vfsRoot;
 
     /**
      * Setup Test.
-     *
-     * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $this->vfsRoot = vfsStream::setup('home');
     }
@@ -47,11 +46,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_be_instantiated.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_be_instantiated() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanBeInstantiated() // @codingStandardsIgnoreLine
     {
         $this->checkCredentials();
 
@@ -69,11 +67,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_throw_exception_using_wrong_hostname.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_throw_exception_using_wrong_hostname() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanThrowExceptionUsingWrongHostname() // @codingStandardsIgnoreLine
     {
         $this->checkCredentials();
 
@@ -91,11 +88,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_throw_exception_using_wrong_api_details.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_throw_exception_using_wrong_api_details() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanThrowExceptionUsingWrongApiDetails() // @codingStandardsIgnoreLine
     {
         $this->checkCredentials();
 
@@ -113,11 +109,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_throw_exception_using_wrong_password.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_throw_exception_using_wrong_password() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanThrowExceptionUsingWrongPassword() // @codingStandardsIgnoreLine
     {
         $this->checkCredentials();
 
@@ -135,11 +130,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_throw_a_badrequest_exception.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_throw_a_badrequest_exception() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanThrowABadrequestException() // @codingStandardsIgnoreLine
     {
         $this->expectException(BadRequest::class);
 
@@ -149,14 +143,13 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_user.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_user() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetUser() // @codingStandardsIgnoreLine
     {
         $response = $this->getClient()->getUser();
-//        print_r($response);
+        //        print_r($response);
 
         $this->assertEquals('ShareFile.Api.Models.AccountUser', $response['odata.type']);
         $this->assertArrayHasKey('Email', $response);
@@ -165,11 +158,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_item_without_children.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_item_without_children() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetItemWithoutChildren() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         if ($this->mEmpty($itemId)) {
@@ -177,7 +169,7 @@ class TestShareFileApi extends TestCase
         }
 
         $response = $this->getClient()->getItemById($itemId, false);
-//        print_r($response);
+        //        print_r($response);
 
         $this->assertEquals('ShareFile.Api.Models.Folder', $response['odata.type']);
         $this->assertEquals($itemId, $response['Id']);
@@ -187,11 +179,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_item_with_children.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_item_with_children() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetItemWithChildren() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         if ($this->mEmpty($itemId)) {
@@ -209,11 +200,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_item_breadcrumps.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_item_breadcrumps() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetItemBreadcrumps() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         if ($this->mEmpty($itemId)) {
@@ -230,11 +220,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_copy_an_item.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_copy_an_item() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanCopyAnItem() // @codingStandardsIgnoreLine
     {
         $filePath = '';
         $targetFolderPath = '';
@@ -255,11 +244,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_item_by_path.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_item_by_path() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetItemByPath() // @codingStandardsIgnoreLine
     {
         $itemPath = '';
         if ($this->mEmpty($itemPath)) {
@@ -267,7 +255,7 @@ class TestShareFileApi extends TestCase
         }
 
         $response = $this->getClient()->getItemByPath($itemPath);
-//        print_r($response);
+        //        print_r($response);
 
         $this->assertEquals('ShareFile.Api.Models.File', $response['odata.type']);
     }
@@ -275,11 +263,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_create_folder.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_create_folder() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanCreateFolder() // @codingStandardsIgnoreLine
     {
         $parentId = '';
         $name = '';
@@ -299,11 +286,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_create_and_overwrite_a_folder.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_create_and_overwrite_a_folder() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanCreateAndOverwriteAFolder() // @codingStandardsIgnoreLine
     {
         $parentId = '';
         $name = '';
@@ -323,11 +309,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_delete_an_item.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_delete_an_item() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanDeleteAnItem() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         if ($this->mEmpty($itemId)) {
@@ -342,11 +327,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_download_url_of_an_item.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_download_url_of_an_item() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetDownloadUrlOfAnItem() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         if ($this->mEmpty($itemId)) {
@@ -358,7 +342,7 @@ class TestShareFileApi extends TestCase
 
         $this->assertEquals('ShareFile.Api.Models.DownloadSpecification', $response['odata.type']);
         $this->assertTrue(
-            filter_var($response['DownloadUrl'], FILTER_VALIDATE_URL) !== false,
+            false !== filter_var($response['DownloadUrl'], FILTER_VALIDATE_URL),
             'Response is not a valid URL.'
         );
     }
@@ -366,11 +350,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_contents_of_an_item.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_contents_of_an_item() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetContentsOfAnItem() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         if ($this->mEmpty($itemId)) {
@@ -386,11 +369,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_chunk_uri.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_chunk_uri() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetChunkUri() // @codingStandardsIgnoreLine
     {
         $method = '';
         $filename = '';
@@ -405,7 +387,7 @@ class TestShareFileApi extends TestCase
         $this->assertEquals('ShareFile.Api.Models.UploadSpecification', $response['odata.type']);
         $this->assertEquals(strtolower($method), strtolower($response['Method']));
         $this->assertTrue(
-            filter_var($response['ChunkUri'], FILTER_VALIDATE_URL) !== false,
+            false !== filter_var($response['ChunkUri'], FILTER_VALIDATE_URL),
             'Response is not a valid URL.'
         );
     }
@@ -413,11 +395,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_upload_an_item_using_http_post.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_upload_an_item_using_http_post() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanUploadAnItemUsingHttpPost() // @codingStandardsIgnoreLine
     {
         $filename = '';
         $folderId = '';
@@ -434,11 +415,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_upload_an_item_using_http_post.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_upload_an_item_using_a_stream() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanUploadAnItemUsingAStream() // @codingStandardsIgnoreLine
     {
         $filename = '';
         $folderId = '';
@@ -456,11 +436,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_update_an_item.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_update_an_item() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanUpdateAnItem() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         $newFileName = '';
@@ -471,7 +450,7 @@ class TestShareFileApi extends TestCase
 
         $data = [
             'FileName' => $newFileName,
-            'Name'     => $newFileName,
+            'Name' => $newFileName,
         ];
         $response = $this->getCLient()->updateItem($itemId, $data);
         // print_r($response);
@@ -483,11 +462,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_download_a_thumbnail.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_download_a_thumbnail() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanDownloadAThumbnail() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         if ($this->mEmpty($itemId)) {
@@ -499,7 +477,7 @@ class TestShareFileApi extends TestCase
 
         $this->assertEquals('ShareFile.Api.Models.Redirection', $response['odata.type']);
         $this->assertTrue(
-            filter_var($response['Uri'], FILTER_VALIDATE_URL) !== false,
+            false !== filter_var($response['Uri'], FILTER_VALIDATE_URL),
             'Response is not a valid URL.'
         );
     }
@@ -507,11 +485,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_a_web_app_link.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_a_web_app_link() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetAWebAppLink() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         if ($this->mEmpty($itemId)) {
@@ -523,7 +500,7 @@ class TestShareFileApi extends TestCase
 
         $this->assertEquals('ShareFile.Api.Models.Redirection', $response['odata.type']);
         $this->assertTrue(
-            filter_var($response['Uri'], FILTER_VALIDATE_URL) !== false,
+            false !== filter_var($response['Uri'], FILTER_VALIDATE_URL),
             'Response is not a valid URL.'
         );
     }
@@ -531,11 +508,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_create_shares.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_create_shares() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanCreateShares() // @codingStandardsIgnoreLine
     {
         $shareType = '';
         $title = '';
@@ -546,8 +522,8 @@ class TestShareFileApi extends TestCase
 
         $options = [
             'ShareType' => $shareType,
-            'Title'     => $title,
-            'Items'     => [
+            'Title' => $title,
+            'Items' => [
                 [
                     'Id' => $itemId,
                 ],
@@ -560,7 +536,7 @@ class TestShareFileApi extends TestCase
         $this->assertEquals($title, $response['Title']);
         $this->assertEquals($shareType, $response['ShareType']);
         $this->assertTrue(
-            filter_var($response['Uri'], FILTER_VALIDATE_URL) !== false,
+            false !== filter_var($response['Uri'], FILTER_VALIDATE_URL),
             'Response is not a valid URL.'
         );
     }
@@ -568,11 +544,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_items_access_control_with_user_id.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_items_access_control_with_user_id() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetItemsAccessControlWithUserId() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         $userId = '';
@@ -581,7 +556,7 @@ class TestShareFileApi extends TestCase
         }
 
         $response = $this->getClient()->getItemAccessControls($itemId, $userId);
-//        print_r($response);
+        //        print_r($response);
 
         $expectedId = 'principalid='.$userId.',itemid='.$itemId;
         $this->assertEquals($expectedId, $response['Id']);
@@ -591,11 +566,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_get_items_access_control_without_user_id.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_get_items_access_control_without_user_id() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanGetItemsAccessControlWithoutUserId() // @codingStandardsIgnoreLine
     {
         $itemId = '';
         if ($this->mEmpty($itemId)) {
@@ -603,7 +577,7 @@ class TestShareFileApi extends TestCase
         }
 
         $response = $this->getClient()->getItemAccessControls($itemId);
-//        print_r($response);
+        //        print_r($response);
 
         $this->assertGreaterThan('0', $response['odata.count']);
         $this->assertGreaterThan('0', count($response['value']));
@@ -614,11 +588,10 @@ class TestShareFileApi extends TestCase
     /**
      * Test for it_can_create_read_update_and_delete.
      *
-     * @test
-     *
      * @return void
      */
-    public function it_can_create_read_update_and_delete() // @codingStandardsIgnoreLine
+    #[Test]
+    public function itCanCreateReadUpdateAndDelete() // @codingStandardsIgnoreLine
     {
         $rootFolderId = '';
         if ($this->mEmpty($rootFolderId)) {
@@ -635,9 +608,7 @@ class TestShareFileApi extends TestCase
         $rootPath = $rootBreadcrumps['value'];
         $rootPath = array_slice($rootPath, 1, count($rootPath) - 1, true);
         $rootPath = array_map(
-            function ($item) {
-                return $item['FileName'];
-            },
+            fn ($item) => $item['FileName'],
             $rootPath
         );
         $rootPath = '/'.implode('/', $rootPath).'/'.$rootFolder['FileName'];
@@ -660,16 +631,16 @@ class TestShareFileApi extends TestCase
 
         // Rename file
         $itemData = [
-           'Name'     => 'MyOtherPicture.jpg',
-           'FileName' => 'MyOtherPicture.jpg',
+            'Name' => 'MyOtherPicture.jpg',
+            'FileName' => 'MyOtherPicture.jpg',
         ];
         $renamedFile = $this->getClient()->updateItem($copiedItem['Id'], $itemData, true, true);
 
         // Move file to $newFolder
         $itemData = [
-           'Parent' => [
-               'Id' => $newFolder['Id'],
-           ],
+            'Parent' => [
+                'Id' => $newFolder['Id'],
+            ],
         ];
         $movedFile = $this->getClient()->updateItem($renamedFile['Id'], $itemData, true, true);
 
@@ -700,14 +671,12 @@ class TestShareFileApi extends TestCase
 
     /**
      * Get Client.
-     *
-     * @return Client
      */
-    protected function getClient():Client
+    protected function getClient(): Client
     {
         $this->checkCredentials();
 
-        if ($this->client == null) {
+        if (null == $this->client) {
             $this->client = new Client(
                 HOSTNAME,
                 CLIENT_ID,
@@ -724,8 +693,6 @@ class TestShareFileApi extends TestCase
      * Check if one ore more variables is empty.
      *
      * @param array ...$args
-     *
-     * @return bool
      */
     protected function mEmpty(...$args): bool
     {
@@ -733,9 +700,8 @@ class TestShareFileApi extends TestCase
         foreach ($arguments as $argument) {
             if (empty($argument)) {
                 return true;
-            } else {
-                continue;
             }
+            continue;
         }
 
         return false;
@@ -744,20 +710,16 @@ class TestShareFileApi extends TestCase
     /**
      * @param string $filename Filename
      * @param string $contents Contents
-     *
-     * @return vfsStreamFile
      */
-    protected function createMockFile(string $filename, string $contents = ''):vfsStreamFile
+    protected function createMockFile(string $filename, string $contents = ''): vfsStreamFile
     {
         return vfsStream::newFile($filename)->at($this->vfsRoot)->withContent($contents);
     }
 
     /**
      * @param string $filename Filename
-     *
-     * @return vfsStreamFile
      */
-    protected function createMockImage(string $filename):vfsStreamFile
+    protected function createMockImage(string $filename): vfsStreamFile
     {
         // Create mock image
         $mockImage = imagecreatetruecolor(300, 100);
@@ -774,6 +736,6 @@ class TestShareFileApi extends TestCase
 
     protected function validateGuid($value)
     {
-        return preg_match('/^\{?[A-Z0-9]{8}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{12}\}?$/i', $value) !== 0;
+        return 0 !== preg_match('/^\{?[A-Z0-9]{8}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{12}\}?$/i', $value);
     }
 }

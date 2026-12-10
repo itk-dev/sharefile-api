@@ -1,16 +1,19 @@
 {
     "name": "itk-dev/sharefile-api",
     "description": "A minimal implementation of ShareFile Api",
+    "license": "MIT",
     "keywords": [
-        "kapersoft",
         "sharefile-api",
         "sharefile",
         "api",
         "php"
     ],
-    "homepage": "https://github.com/kapersoft/sharefile-api",
-    "license": "MIT",
     "authors": [
+        {
+            "name": "Mikkel Ricky",
+            "email": "rimi@aarhus.dk",
+            "role": "Developer"
+        },
         {
             "name": "Jan Willem Kaper",
             "email": "kapersoft@gmail.com",
@@ -18,14 +21,18 @@
             "role": "Developer"
         }
     ],
+    "homepage": "https://github.com/itk-dev/sharefile-api",
     "require": {
-        "php": "~8.3",
-        "guzzlehttp/guzzle": "^6.2"
+        "php": "^8.4",
+        "guzzlehttp/guzzle": "^8.6"
     },
     "require-dev": {
-        "larapack/dd": "1.*",
-        "mikey179/vfsStream": "^1.6",
-        "phpunit/phpunit": "6.4.x-dev"
+        "ergebnis/composer-normalize": "^2.59",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "larapack/dd": "^1.1",
+        "mikey179/vfsstream": "^1.6",
+        "phpunit/phpunit": "^13.4",
+        "rector/rector": "^2.9"
     },
     "autoload": {
         "psr-4": {
@@ -37,10 +44,13 @@
             "Kapersoft\\ShareFile\\Test\\": "tests"
         }
     },
+    "config": {
+        "allow-plugins": {
+            "ergebnis/composer-normalize": true
+        },
+        "sort-packages": true
+    },
     "scripts": {
         "test": "vendor/bin/phpunit"
-    },
-    "config": {
-        "sort-packages": true
     }
 }

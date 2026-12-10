@@ -2,7 +2,6 @@
 
 namespace Kapersoft\ShareFile\Exceptions;
 
-use Exception;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -11,9 +10,9 @@ use Psr\Http\Message\ResponseInterface;
  * @author   Jan Willem Kaper <kapersoft@gmail.com>
  * @license  MIT (see License.txt)
  *
- * @link     http://github.com/kapersoft/sharefile-api
+ * @see     http://github.com/kapersoft/sharefile-api
  */
-class BadRequest extends Exception
+class BadRequest extends \Exception
 {
     /**
      * The http error code supplied in the response.
